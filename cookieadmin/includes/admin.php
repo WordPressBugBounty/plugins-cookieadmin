@@ -31,7 +31,8 @@ class Admin{
 			'cookieadmin-consent',
 			'cookieadmin-consent-logs',
 			'cookieadmin-license',
-			'cookieadmin-do-not-sell'
+			'cookieadmin-do-not-sell',
+			'cookieadmin-dpdp'
 		];
 		
 		if(empty($current_page) || !in_array($current_page, $plugin_pages)){
@@ -114,6 +115,9 @@ class Admin{
 			
 			// Do Not Sell menu
 			add_submenu_page('cookieadmin', __('Do Not Sell Requests', 'cookieadmin'), __('Do Not Sell', 'cookieadmin'), $capability, 'cookieadmin-do-not-sell', '\CookieAdminPro\Admin\DoNotSell::do_not_sell_requests');
+			
+			// DPDP (India) Data Principal Requests menu
+			add_submenu_page('cookieadmin', __('DPDP Requests', 'cookieadmin'), __('DPDP Requests', 'cookieadmin'), $capability, 'cookieadmin-dpdp', '\CookieAdminPro\Admin\DPDP::dpdp_requests');
 			
 			if(!defined('SITEPAD')){
 				add_submenu_page('cookieadmin', __('License', 'cookieadmin'), __('License', 'cookieadmin'), $capability, 'cookieadmin-license', '\CookieAdminPro\License::cookieadmin_show_license');

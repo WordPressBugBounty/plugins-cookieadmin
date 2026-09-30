@@ -30,7 +30,7 @@ class Dashboard{
 			'icon' => 'admin-site',
 			'icon_color' => 'blue',
 			'label' => __('Consent Type', 'cookieadmin'),
-			'value' => ($view == 'cookieadmin_us' ? esc_html__('US State Laws', 'cookieadmin') : esc_html__('GDPR', 'cookieadmin')),
+			'value' => ($view == 'cookieadmin_us' ? esc_html__('US State Laws', 'cookieadmin') : ($view == 'cookieadmin_dpdp' ? esc_html__('DPDP Act (India)', 'cookieadmin') : esc_html__('GDPR', 'cookieadmin'))),
 			'value_class' => 'cookieadmin-uppercase',
 			'edit_url' => admin_url('admin.php?page=cookieadmin-consent'),
 		);
@@ -178,7 +178,7 @@ class Dashboard{
 		
 		$checklist[] = array(
 			'label' => __('Set Consent Type', 'cookieadmin'),
-			'done' => (!empty($law) && in_array($law, array('cookieadmin_gdpr', 'cookieadmin_us'), true)),
+			'done' => (!empty($law) && in_array($law, array('cookieadmin_gdpr', 'cookieadmin_us', 'cookieadmin_dpdp'), true)),
 			'url' => admin_url('admin.php?page=cookieadmin-consent'),
 		);
 		

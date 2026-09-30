@@ -234,6 +234,11 @@ function cookieadmin_set_cookie(name, value, days = 365, domain = "") {
 }
 
 //Populates modal with consent if selected & adds found cookies
+// Only < and > are escaped: stored values pass sanitize_text_field, which can keep entities like &lt; that must still render
+function cookieadmin_esc(str){
+	return String(str).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function cookieadmin_populate_preference(){
 	
 	consent = cookieadmin_is_consent.action;
@@ -306,7 +311,11 @@ function cookieadmin_populate_preference(){
 				}
 			}
 			
-			card_container.innerHTML += '<div class="cookieadmin-cookie-card"> <div class="cookieadmin-cookie-header"> <strong class="cookieadmin-cookie-name">'+ c_info.replace(/_+$/, "") +'</strong> <span class="cookieadmin-cookie-duration"><b>'+ cookieadmin_policy.lang.duration +':</b> '+ cookieadmin_exp +'</span> </div> <p class="cookieadmin-cookie-description">'+ cookieadmin_allcookies[c_info].description +'</p> <div class="cookieadmin-cookie-tags"> ' + (cookieadmin_allcookies[c_info].platform ? '<span class="cookieadmin-tag">' + cookieadmin_allcookies[c_info].platform + '</span>' : "") + ' </div> </div>';
+			var cookieadmin_desc = cookieadmin_allcookies[c_info].description;
+			var cookieadmin_platform = cookieadmin_allcookies[c_info].platform;
+			
+			// Empty description/platform rows are skipped so the card has no blank gap or "null" text
+			card_container.insertAdjacentHTML('beforeend', '<div class="cookieadmin-cookie-card"><div class="cookieadmin-cookie-header"><strong class="cookieadmin-cookie-name">'+ cookieadmin_esc(c_info.replace(/_+$/, "")) +'</strong> <span class="cookieadmin-cookie-duration"><b>'+ cookieadmin_policy.lang.duration +':</b> '+ cookieadmin_exp +'</span></div>' + (cookieadmin_desc ? '<p class="cookieadmin-cookie-description">'+ cookieadmin_esc(cookieadmin_desc) +'</p>' : '') + (cookieadmin_platform ? '<div class="cookieadmin-cookie-tags"><span class="cookieadmin-tag">' + cookieadmin_esc(cookieadmin_platform) + '</span></div>' : '') + '</div>');
 			cookieadmin_shown.push(c_info);
 		}
 	}
@@ -393,11 +402,7 @@ document.addEventListener("DOMContentLoaded", function() {
 	if(!cookieadmin_is_obj(cookieadmin_is_consent) && !cookieadmin_policy.hide_banner){
 		
 		if(cookieadmin_policy.cookieadmin_layout !== "popup"){
-				var cookieadmin_banner_el = document.getElementsByClassName("cookieadmin_law_container")[0];
-				if(cookieadmin_banner_el){
-					cookieadmin_banner_el.style.display = "block";
-					cookieadmin_banner_el.focus();
-				}
+				document.getElementsByClassName("cookieadmin_law_container")[0].style.display = "block";
 		}else{
 			cookieadmin_toggle_overlay();
 			document.getElementsByClassName("cookieadmin_cookie_modal")[0].style.display = "flex";
@@ -490,16 +495,22 @@ document.addEventListener("DOMContentLoaded", function() {
 		
 	}*/
 
-	if(cookieadmin_policy.cookieadmin_modal == "side"){
-		document.getElementsByClassName("cookieadmin_modal_footer")[0].style.flexDirection = "column";
-	}
 		
 	// Remove modal close Button
 	if(cookieadmin_policy.cookieadmin_layout == "popup"){
 		document.getElementsByClassName("cookieadmin_close_pref")[0].style.display = "none";
 	}
 
-	var cookieadmin_modal_el = document.getElementsByClassName("cookieadmin_cookie_modal")[0];
+	var cookieadmin_modal_opener = null;
+
+	// Focus goes back to the reconsent/Customize button that opened the modal.
+	// focus() on a hidden opener is a no-op, which is fine.
+	function cookieadmin_return_focus(){
+		if(cookieadmin_modal_opener){
+			cookieadmin_modal_opener.focus();
+			cookieadmin_modal_opener = null;
+		}
+	}
 
 	//show preference modal
 	cookieadmin_show_modal_elemnts = document.querySelectorAll(".cookieadmin_re_consent, .cookieadmin_customize_btn");
@@ -530,13 +541,8 @@ document.addEventListener("DOMContentLoaded", function() {
 				document.getElementsByClassName("cookieadmin_cookie_modal")[0].style.display = "grid";
 			}
 			
-			if(e.target.className == "cookieadmin_re_consent"){
-				document.getElementsByClassName("cookieadmin_close_pref")[0].id = "cookieadmin_re_consent";
-			}else{
-				document.getElementsByClassName("cookieadmin_close_pref")[0].id = "cookieadmin_law_container";
-			}
-
-			cookieadmin_modal_el.focus();
+			// Remember what opened the modal so focus can go back to it on close
+			cookieadmin_modal_opener = e.currentTarget;
 		});
 	});
 	
@@ -583,6 +589,7 @@ document.addEventListener("DOMContentLoaded", function() {
 		}
 		
 		cookieadmin_toggle_overlay();
+		cookieadmin_return_focus();
 
 		cookieadmin_set_consent(prefer, days);
 	});
@@ -609,6 +616,7 @@ document.addEventListener("DOMContentLoaded", function() {
 			
 			if(e.id.includes("modal")){
 				cookieadmin_toggle_overlay();
+				cookieadmin_return_focus();
 			}
 			
 			var prefer2 = e.classList.contains("cookieadmin_reject_btn") ? {reject: "true"} : {accept: "true"};
@@ -617,34 +625,20 @@ document.addEventListener("DOMContentLoaded", function() {
 		});
 	});
 	
-	document.querySelectorAll(".cookieadmin_show_pref_cookies").forEach(function(btn){
-
-		// Shared toggle function
-		function toggleAccordion(event){
-			// Use currentTarget to target the element with the listener, even if child nodes are clicked
-			var trigger = event.currentTarget;
-			var tgt = trigger.id.replace(/-container$/, "");
-			var targetEl = document.querySelector("." + tgt);
-
-			if (!targetEl){
-				return;
-			};
-
-			if(trigger.classList.contains("dwn")){
-				trigger.innerHTML = "&#9658;"; // Right arrow
-				trigger.classList.remove("dwn");
-				trigger.setAttribute("aria-expanded", "false");
-				targetEl.style.display = "none";
+	document.querySelectorAll(".cookieadmin_header .cookieadmin_show_pref_cookies").forEach(function(e){
+		e.addEventListener("click", function(el){
+			
+			var tgt = el.currentTarget.id;
+			tgt = tgt.replace(/-container$/, "");
+			
+			if(el.currentTarget.classList.contains("dwn")){
+				el.currentTarget.classList.remove("dwn");
+				document.querySelector("."+tgt).style.display = "none";
 			}else{
-				trigger.innerHTML = "&#9660;"; // Down arrow
-				trigger.classList.add("dwn");
-				trigger.setAttribute("aria-expanded", "true");
-				targetEl.style.display = "block";
+				el.currentTarget.classList.add("dwn");
+				document.querySelector("."+tgt).style.display = "block";
 			}
-		}
-
-		// 2. Native buttons fire click on mouse, Enter and Space
-		btn.addEventListener("click", toggleAccordion);
+		});
 	});
 
 	document.getElementsByClassName("cookieadmin_close_pref")[0].addEventListener("click", function(e){
@@ -661,6 +655,8 @@ document.addEventListener("DOMContentLoaded", function() {
 				cookieadmin_re_consent.style.display = "block";
 			}
 		}
+		
+		cookieadmin_return_focus();
 	});
 	
 });

@@ -368,7 +368,7 @@ class Settings{
 		
 		foreach($cookieadmin_check_changes as $c_field){
 			foreach($policy as $c_law => $c_val){
-				if(!empty($c_val[$c_field]) && $c_val[$c_field] == $cookieadmin_policies[$c_law][$c_field]){
+				if(!empty($cookieadmin_policies[$c_law]) && !empty($c_val[$c_field]) && $c_val[$c_field] == $cookieadmin_policies[$c_law][$c_field]){
 					unset($policy[$c_law][$c_field]);
 				}
 			}

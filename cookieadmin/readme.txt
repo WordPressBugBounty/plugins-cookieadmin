@@ -4,11 +4,11 @@ Tags: cookie, notice, banner, consent, gdpr
 Requires at least: 4.4
 Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 1.2.4
+Stable tag: 1.2.5
 License: LGPLv2.1
 License URI: http://www.gnu.org/licenses/lgpl-2.1.html
 
-CookieAdmin provides easy to configure cookie consent banner with GDPR and CCPA law support.
+CookieAdmin provides easy to configure cookie consent banner with GDPR, CCPA and India's DPDP Act 2023 support.
 
 == Description ==
 
@@ -44,6 +44,7 @@ Pro Features :
 * Consent Logs
 * Export Consent Logs
 * Global Privacy Control(GPC)
+* DPDP Act 2023 (India) compliance with Data Principal Request portal
 * Shortcode [/] Examples below :
 - Shortcode to render all cookies in tabular format :
 [cookieadmin_render]
@@ -82,6 +83,10 @@ That's it. You're done!
 == Screenshots ==
 
 == Changelog ==
+
+= 1.2.5 =
+* [Pro Feature] Added compliance support for India's Digital Personal Data Protection Act (DPDPA).
+* [Improvement] Improved Cookie Consent Banner and Modal UI.
 
 = 1.2.4 =
 * [Improvement Pro] Added Code Signing: Every update now verifies the code signature to ensure secure updates.
