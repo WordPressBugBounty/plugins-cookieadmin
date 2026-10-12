@@ -72,11 +72,11 @@ $content = array(
 							<div class="cookieadmin_header">
 								<span>
 									<button type="button" class="cookieadmin_show_pref_cookies" id="cookieadmin-functional-container" aria-expanded="false" aria-controls="cookieadmin-functional-list"><span class="stitle" id="cookieadmin-functional-heading">[[functional_cookies]]</span></button>
-									<label class="cookieadmin_remark">[[remark]]</label>
 								</span>
 								<label class="cookieadmin_toggle">
 									<input type="checkbox" id="cookieadmin-functional" aria-labelledby="cookieadmin-functional-heading">
 									<span class="cookieadmin_slider"></span>
+									<span class="cookieadmin_sr_only">[[functional_cookies]]</span>
 								</label>
 							</div>
 							<div class="cookieadmin_desc"> [[functional_cookies_desc]] </div>
@@ -86,11 +86,11 @@ $content = array(
 							<div class="cookieadmin_header">
 								<span> 
 									<button type="button" class="cookieadmin_show_pref_cookies" id="cookieadmin-analytics-container" aria-expanded="false" aria-controls="cookieadmin-analytics-list"><span class="stitle" id="cookieadmin-analytics-heading">[[analytical_cookies]]</span></button>
-									<label class="cookieadmin_remark">[[remark]]</label>
 								</span>
 								<label class="cookieadmin_toggle">
 									<input type="checkbox" id="cookieadmin-analytics" aria-labelledby="cookieadmin-analytics-heading"> 
 									<span class="cookieadmin_slider"></span>
+									<span class="cookieadmin_sr_only">[[analytical_cookies]]</span>
 								</label>
 							</div>
 							<div class="cookieadmin_desc"> [[analytical_cookies_desc]] </div>
@@ -100,11 +100,11 @@ $content = array(
 							<div class="cookieadmin_header">
 								<span>
 									<button type="button" class="cookieadmin_show_pref_cookies" id="cookieadmin-marketing-container" aria-expanded="false" aria-controls="cookieadmin-marketing-list"><span class="stitle" id="cookieadmin-marketing-heading">[[advertisement_cookies]]</span></button>
-									<label class="cookieadmin_remark">[[remark]]</label>
 								</span>
 								<label class="cookieadmin_toggle">
 									<input type="checkbox" id="cookieadmin-marketing" aria-labelledby="cookieadmin-marketing-heading">
 									<span class="cookieadmin_slider"></span>
+									<span class="cookieadmin_sr_only">[[advertisement_cookies]]</span>
 								</label>
 							</div>
 							<div class="cookieadmin_desc"> [[advertisement_cookies_desc]] </div>
@@ -114,7 +114,6 @@ $content = array(
 							<div class="cookieadmin_header">
 								<span>
 									<button type="button" class="cookieadmin_show_pref_cookies" id="un_c-container" aria-expanded="false" aria-controls="un_c-list"><span class="stitle" id="cookieadmin-unclassified-heading">[[unclassified_cookies]]</span></button>
-									<label class="cookieadmin_remark">[[remark]]</label>
 								</span>
 							</div>
 							<div class="cookieadmin_desc"> [[unclassified_cookies_desc]] </div>
@@ -160,11 +159,11 @@ $content = array(
 							<div class="cookieadmin_header">
 								<span>
 									<button type="button" class="cookieadmin_show_pref_cookies" id="cookieadmin-functional-container" aria-expanded="false" aria-controls="cookieadmin-functional-list"><span class="stitle" id="cookieadmin-functional-heading">[[functional_cookies]]</span></button>
-									<label class="cookieadmin_remark">[[remark]]</label>
 								</span>
 								<label class="cookieadmin_toggle">
 									<input type="checkbox" id="cookieadmin-functional" aria-labelledby="cookieadmin-functional-heading">
 									<span class="cookieadmin_slider"></span>
+									<span class="cookieadmin_sr_only">[[functional_cookies]]</span>
 								</label>
 							</div>
 							<div class="cookieadmin_desc"> [[functional_cookies_desc]] </div>
@@ -174,11 +173,11 @@ $content = array(
 							<div class="cookieadmin_header">
 								<span>
 									<button type="button" class="cookieadmin_show_pref_cookies" id="cookieadmin-analytics-container" aria-expanded="false" aria-controls="cookieadmin-analytics-list"><span class="stitle" id="cookieadmin-analytics-heading">[[analytical_cookies]]</span></button>
-									<label class="cookieadmin_remark">[[remark]]</label>
 								</span>
 								<label class="cookieadmin_toggle">
 									<input type="checkbox" id="cookieadmin-analytics" aria-labelledby="cookieadmin-analytics-heading">
 									<span class="cookieadmin_slider"></span>
+									<span class="cookieadmin_sr_only">[[analytical_cookies]]</span>
 								</label>
 							</div>
 							<div class="cookieadmin_desc"> [[analytical_cookies_desc]] </div>
@@ -188,11 +187,11 @@ $content = array(
 							<div class="cookieadmin_header">
 								<span>
 									<button type="button" class="cookieadmin_show_pref_cookies" id="cookieadmin-marketing-container" aria-expanded="false" aria-controls="cookieadmin-marketing-list"><span class="stitle" id="cookieadmin-marketing-heading">[[advertisement_cookies]]</span></button>
-									<label class="cookieadmin_remark">[[remark]]</label>
 								</span>
 								<label class="cookieadmin_toggle">
 									<input type="checkbox" id="cookieadmin-marketing" aria-labelledby="cookieadmin-marketing-heading">
 									<span class="cookieadmin_slider"></span>
+									<span class="cookieadmin_sr_only">[[advertisement_cookies]]</span>
 								</label>
 							</div>
 							<div class="cookieadmin_desc"> [[advertisement_cookies_desc]] </div>
@@ -202,7 +201,6 @@ $content = array(
 							<div class="cookieadmin_header">
 								<span>
 									<button type="button" class="cookieadmin_show_pref_cookies" id="un_c-container" aria-expanded="false" aria-controls="un_c-list"><span class="stitle" id="cookieadmin-unclassified-heading">[[unclassified_cookies]]</span></button>
-									<label class="cookieadmin_remark">[[remark]]</label>
 								</span>
 							</div>
 							<div class="cookieadmin_desc"> [[unclassified_cookies_desc]] </div>
@@ -248,11 +246,11 @@ $content = array(
 							<div class="cookieadmin_header">
 								<span>
 									<button type="button" class="cookieadmin_show_pref_cookies" id="cookieadmin-functional-container" aria-expanded="false" aria-controls="cookieadmin-functional-list"><span class="stitle" id="cookieadmin-functional-heading">[[functional_cookies]]</span></button>
-									<label class="cookieadmin_remark">[[remark]]</label>
 								</span>
 								<label class="cookieadmin_toggle">
 									<input type="checkbox" id="cookieadmin-functional" aria-labelledby="cookieadmin-functional-heading">
 									<span class="cookieadmin_slider"></span>
+									<span class="cookieadmin_sr_only">[[functional_cookies]]</span>
 								</label>
 							</div>
 							<div class="cookieadmin_desc"> [[functional_cookies_desc]] </div>
@@ -262,11 +260,11 @@ $content = array(
 							<div class="cookieadmin_header">
 								<span>
 									<button type="button" class="cookieadmin_show_pref_cookies" id="cookieadmin-analytics-container" aria-expanded="false" aria-controls="cookieadmin-analytics-list"><span class="stitle" id="cookieadmin-analytics-heading">[[analytical_cookies]]</span></button>
-									<label class="cookieadmin_remark">[[remark]]</label>
 								</span>
 								<label class="cookieadmin_toggle">
 									<input type="checkbox" id="cookieadmin-analytics" aria-labelledby="cookieadmin-analytics-heading">
 									<span class="cookieadmin_slider"></span>
+									<span class="cookieadmin_sr_only">[[analytical_cookies]]</span>
 								</label>
 							</div>
 							<div class="cookieadmin_desc"> [[analytical_cookies_desc]] </div>
@@ -276,11 +274,11 @@ $content = array(
 							<div class="cookieadmin_header">
 								<span>
 									<button type="button" class="cookieadmin_show_pref_cookies" id="cookieadmin-marketing-container" aria-expanded="false" aria-controls="cookieadmin-marketing-list"><span class="stitle" id="cookieadmin-marketing-heading">[[advertisement_cookies]]</span></button>
-									<label class="cookieadmin_remark">[[remark]]</label>
 								</span>
 								<label class="cookieadmin_toggle">
 									<input type="checkbox" id="cookieadmin-marketing" aria-labelledby="cookieadmin-marketing-heading">
 									<span class="cookieadmin_slider"></span>
+									<span class="cookieadmin_sr_only">[[advertisement_cookies]]</span>
 								</label>
 							</div>
 							<div class="cookieadmin_desc"> [[advertisement_cookies_desc]] </div>
@@ -290,7 +288,6 @@ $content = array(
 							<div class="cookieadmin_header">
 								<span>
 									<button type="button" class="cookieadmin_show_pref_cookies" id="un_c-container" aria-expanded="false" aria-controls="un_c-list"><span class="stitle" id="cookieadmin-unclassified-heading">[[unclassified_cookies]]</span></button>
-									<label class="cookieadmin_remark">[[remark]]</label>
 								</span>
 							</div>
 							<div class="cookieadmin_desc"> [[unclassified_cookies_desc]] </div>

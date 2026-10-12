@@ -660,6 +660,19 @@ body .cookieadmin_reconsent_wrap button.cookieadmin_re_consent:focus-visible{
 	padding: 0;
 }
 
+/* Text for screen readers / a11y checkers only, so toggle labels aren't empty */
+.cookieadmin_sr_only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
 /* Keyboard accessibility: When the checkbox is focused, add a visible outline to indicate focus. */
 .cookieadmin_show_pref_cookies:focus-visible{
 	outline: 1px solid #000;

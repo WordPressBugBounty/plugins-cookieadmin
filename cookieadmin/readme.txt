@@ -4,7 +4,7 @@ Tags: cookie, notice, banner, consent, gdpr
 Requires at least: 4.4
 Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 1.2.5
+Stable tag: 1.2.6
 License: LGPLv2.1
 License URI: http://www.gnu.org/licenses/lgpl-2.1.html
 
@@ -83,6 +83,14 @@ That's it. You're done!
 == Screenshots ==
 
 == Changelog ==
+
+= 1.2.6 =
+* [Bug-Fix Pro] There was issue in updater if Object Cache was enabled on the site, that has been fixed.
+* [Bug-Fix] Block Scripts was causing the WooCommerce checkout page to show blank page, this has been fixed.
+* [Bug-Fix] The "Powered by" logo in the consent banner was missing alternative text, which accessibility checkers like WAVE flagged. This has been fixed.
+* [Bug-Fix] The cookie category toggles in the consent modal had empty labels, which accessibility checkers like WAVE flagged. Each toggle now has a screen-reader label.
+* [Bug-Fix] There was a UI bug in Preference modal, where the cookie list was getting duplicated on Accepting them, that has been fixed.
+* [Task] French language(France and Canadian versions) has been updated.
 
 = 1.2.5 =
 * [Pro Feature] Added compliance support for India's Digital Personal Data Protection Act (DPDPA).

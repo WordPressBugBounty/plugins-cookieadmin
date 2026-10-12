@@ -299,9 +299,18 @@ class Enduser{
 	}
 
 	static function update_tracking_scripts($html){
+		// Never let a blocking failure blank the page, serve it unmodified instead
+		try{
+			return self::block_tracking_scripts($html);
+		}catch(\Throwable $e){
+			return $html;
+		}
+	}
+
+	private static function block_tracking_scripts($html){
 		global $cookieadmin_settings;
 
-		if(stripos($html, '<script') === false){
+		if(!is_string($html) || stripos($html, '<script') === false){
 			return $html;
 		}
 
@@ -309,91 +318,150 @@ class Enduser{
 			return $html;
 		}
 
-		$cookieadmin_consent = isset($_COOKIE['cookieadmin_consent'])
-							? json_decode(wp_unslash($_COOKIE['cookieadmin_consent']), true)
-							: [];
+		$cookieadmin_consent = self::get_consent();
 
-		// Sanitizing cookies
-		array_walk( $cookieadmin_consent, function( $value, $key ) use ( &$cookieadmin_consent ) {
-			$sanitized_key = sanitize_key( $key );
-			$cookieadmin_consent[ $sanitized_key ] = sanitize_text_field($value);
-		} );
+		$len = strlen($html);
+		$cursor = 0;
+		$output = '';
 
-		$html = preg_replace_callback(
-			'/<script\b([^>]*)>([\s\S]*?)<\/script>/i',
-			function($match) use ($cookieadmin_consent, $cookieadmin_settings){
-				$attrs = $match[1];
-				$content = $match[2];
-				$full_tag = $match[0];
+		while ($cursor < $len) {
+			// Find next <script tag
+			$script_pos = stripos($html, '<script', $cursor);
+			if ($script_pos === false) {
+				$output .= substr($html, $cursor);
+				break;
+			}
 
-				if(preg_match('/\btype\s*=\s*["\']text\/plain["\']/i', $attrs)){
-					return $full_tag;
+			// Append everything prior to this <script tag
+			$output .= substr($html, $cursor, $script_pos - $cursor);
+
+			// Check word boundary after '<script' (must be followed by whitespace, '>', or '/')
+			$after_script = $script_pos + 7; // strlen('<script')
+			if ($after_script < $len) {
+				$next_char = $html[$after_script];
+				if ($next_char !== ' ' && $next_char !== "\t" && $next_char !== "\n" && $next_char !== "\r" && $next_char !== '>' && $next_char !== '/') {
+					// e.g. <scripture> or <scripts>
+					$output .= substr($html, $script_pos, 7);
+					$cursor = $after_script;
+					continue;
 				}
+			}
 
-				if(preg_match('/\b(id|src)\s*=\s*["\'][^"\']*cookieadmin[^"\']*["\']/i', $attrs)){
-					return $full_tag;
-				}
+			// Find end of opening tag '>' while respecting quotes
+			$open_tag_end = false;
+			$in_quote = false;
+			$quote_char = '';
 
-				if(preg_match('/\btype\s*=\s*["\']([^"\']+)["\']/i', $attrs, $type_match)){
-					$type = strtolower(trim($type_match[1]));
-					if($type !== 'text/javascript' && $type !== 'module'){
-						return $full_tag;
+			for ($i = $after_script; $i < $len; $i++) {
+				$char = $html[$i];
+				if ($in_quote) {
+					if ($char === $quote_char) {
+						$in_quote = false;
+					}
+				} else {
+					if ($char === '"' || $char === "'") {
+						$in_quote = true;
+						$quote_char = $char;
+					} elseif ($char === '>') {
+						$open_tag_end = $i;
+						break;
 					}
 				}
+			}
 
-				$src = '';
-				if(preg_match('/\bsrc\s*=\s*["\']([^"\']*)["\']/i', $attrs, $src_match)){
-					$src = $src_match[1];
-				}
+			if ($open_tag_end === false) {
+				// Unclosed opening tag; append remainder and exit
+				$output .= substr($html, $script_pos);
+				break;
+			}
 
-				$match_against = !empty($src) ? $src : trim($attrs . ' ' . $content);
+			$attrs = substr($html, $after_script, $open_tag_end - $after_script);
 
-				if(empty($match_against)){
-					return $full_tag;
-				}
-				
-				if(!empty($cookieadmin_settings['cookieadmin_google_advance_consent_mode'])){
-					// External Google tag loader
-					if(!empty($src) && stripos($src, 'googletagmanager.com/gtag/js') !== false){
-						return $full_tag;
-					}
-					// Inline gtag() snippet
-					if(empty($src) && stripos($content, 'gtag(') !== false){
-						return $full_tag;
-					}
-				}
+			// Find closing </script>
+			$close_tag_pos = stripos($html, '</script>', $open_tag_end + 1);
+			if ($close_tag_pos === false) {
+				// Unclosed script tag; append remainder and exit
+				$output .= substr($html, $script_pos);
+				break;
+			}
 
-				foreach (self::$categorized_cookies as $item) {
-					$category = !empty($item->category) ? strtolower($item->category) : '';
-					$patterns = !empty($item->patterns) ? json_decode($item->patterns, true) : '';
+			$content = substr($html, $open_tag_end + 1, $close_tag_pos - ($open_tag_end + 1));
+			$close_tag_end = $close_tag_pos + 9; // strlen('</script>')
+			$full_tag = substr($html, $script_pos, $close_tag_end - $script_pos);
 
-					if(empty($patterns) || empty($category)){
-						continue;
-					}
+			$output .= self::process_script_tag($attrs, $content, $full_tag, $cookieadmin_consent, $cookieadmin_settings);
+			$cursor = $close_tag_end;
+		}
 
-					foreach ($patterns as $pattern) {
-						if(strpos($match_against, $pattern) !== false){
-							if($category !== 'necessary' && 
-								(empty($cookieadmin_consent) || 
-									(!empty($cookieadmin_consent[$category]) && $cookieadmin_consent[$category] == 'false') || 
-									(!empty($cookieadmin_consent['reject']) && $cookieadmin_consent['reject'] == 'true')
-								)
-							){
-								if($attrs === ''){
-									return '<script type="text/plain" data-cookieadmin-category="' . esc_attr($category) . '">' . $content . '</script>';
-								}
-								return '<script type="text/plain" data-cookieadmin-category="' . esc_attr($category) . '"' . $attrs . '>' . $content . '</script>';
-							}
-						}
-					}
-				}
+		return $output;
+	}
 
+	private static function process_script_tag($attrs, $content, $full_tag, $cookieadmin_consent, $cookieadmin_settings){
+		if(preg_match('/(?<![\w-])type\s*=\s*["\']text\/plain["\']/i', $attrs)){
+			return $full_tag;
+		}
+
+		if(preg_match('/(?<![\w-])(id|src)\s*=\s*["\'][^"\']*cookieadmin[^"\']*["\']/i', $attrs)){
+			return $full_tag;
+		}
+
+		if(preg_match('/(?<![\w-])type\s*=\s*["\']([^"\']+)["\']/i', $attrs, $type_match)){
+			$type = strtolower(trim($type_match[1]));
+			if($type !== 'text/javascript' && $type !== 'module'){
 				return $full_tag;
-			},
-			$html
-		);
+			}
+		}
 
-		return $html;
+		$src = '';
+		if(preg_match('/(?<![\w-])src\s*=\s*["\']([^"\']*)["\']/i', $attrs, $src_match)){
+			$src = $src_match[1];
+		}
+
+		$match_against = !empty($src) ? $src : trim($attrs . ' ' . $content);
+
+		if(empty($match_against)){
+			return $full_tag;
+		}
+		
+		if(!empty($cookieadmin_settings['cookieadmin_google_advance_consent_mode'])){
+			// External Google tag loader
+			if(!empty($src) && stripos($src, 'googletagmanager.com/gtag/js') !== false){
+				return $full_tag;
+			}
+			// Inline gtag() snippet
+			if(empty($src) && stripos($content, 'gtag(') !== false){
+				return $full_tag;
+			}
+		}
+
+		foreach (self::$categorized_cookies as $item) {
+			$category = !empty($item->category) ? strtolower($item->category) : '';
+			$patterns = !empty($item->patterns) ? json_decode($item->patterns, true) : '';
+
+			if(empty($patterns) || empty($category)){
+				continue;
+			}
+
+			foreach ($patterns as $pattern) {
+				if(strpos($match_against, $pattern) !== false){
+					if($category !== 'necessary' && 
+						(empty($cookieadmin_consent) || 
+							(!empty($cookieadmin_consent[$category]) && $cookieadmin_consent[$category] == 'false') || 
+							(!empty($cookieadmin_consent['reject']) && $cookieadmin_consent['reject'] == 'true')
+						)
+					){
+						// Remove any existing type attribute to prevent duplicate type="..." attributes
+						$sanitized_attrs = preg_replace('/(?<![\w-])type\s*=\s*["\'][^"\']*["\']/i', '', $attrs);
+						$sanitized_attrs = trim($sanitized_attrs);
+						$attr_str = !empty($sanitized_attrs) ? ' ' . $sanitized_attrs : '';
+
+						return '<script type="text/plain" data-cookieadmin-category="' . esc_attr($category) . '"' . $attr_str . '>' . $content . '</script>';
+					}
+				}
+			}
+		}
+
+		return $full_tag;
 	}
 	
 	static function cookieadmin_show_banner(){

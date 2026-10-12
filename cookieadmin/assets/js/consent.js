@@ -239,6 +239,9 @@ function cookieadmin_esc(str){
 	return String(str).replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+// Cookies already rendered in the modal; must live outside the function or each re-populate duplicates the cards
+var cookieadmin_shown = [];
+
 function cookieadmin_populate_preference(){
 	
 	consent = cookieadmin_is_consent.action;
@@ -271,8 +274,6 @@ function cookieadmin_populate_preference(){
 			}
 		});
 	}
-	
-	var cookieadmin_shown = (typeof cookieadmin_shown !== "undefined") ? cookieadmin_shown : [];
 	
 	if(cookieadmin_allcookies){
 		
