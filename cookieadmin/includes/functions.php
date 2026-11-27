@@ -39,6 +39,16 @@ function cookieadmin_load_plugin(){
 	// Check if the installed version is outdated
 	cookieadmin_update_check();
 	
+	// There was an issue were for some users update was stuck, and free was able to get updated through auto updater option
+	// removing these filters fixes that issue. This applies to Pro 1.2.2 to 1.2.5, and the blocker was improved in 1.2.6
+	// This check can be removed 1 year from 20.11.2026
+	if(!defined('SITEPAD') && defined('COOKIEADMIN_PRO_VERSION') && version_compare(COOKIEADMIN_PRO_VERSION, '1.2.2', '>=') && version_compare(COOKIEADMIN_PRO_VERSION, '1.2.6', '<')){
+		foreach(['site_transient_update_plugins', 'pre_site_transient_update_plugins'] as $hook){
+			remove_filter($hook, 'cookieadmin_pro_disable_manual_update_for_plugin'); // Older Pro used the default priority
+			remove_filter($hook, 'cookieadmin_pro_disable_manual_update_for_plugin', 99);
+		}
+	}
+	
 	///////////////////////////
 	// Common loading
 	///////////////////////////

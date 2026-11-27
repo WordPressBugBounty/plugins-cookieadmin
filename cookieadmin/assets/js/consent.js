@@ -73,7 +73,7 @@ function cookieadmin_is_obj(consentObj){
 				var consentAction = cookieadmin_is_consent.action;
 				
 				if(!consentAction){
-					consentAction = cookieadmin_policy['preload'].reduce((a, val) => {a[val] = ''; return a;}, {});
+					consentAction = cookieadmin_policy['preload'].reduce((a, val) => {a[val] = true; return a;}, {});
 				}
 
 				if(consentAction.accept || consentAction[category]){
@@ -143,6 +143,63 @@ function cookieadmin_check_consent(){
 }
 cookieadmin_check_consent();
 
+function cookieadmin_delete_preloaded_cookies(consentAction) {
+	if (!Array.isArray(cookieadmin_policy['preload']) || cookieadmin_policy['preload'].length === 0) {
+		return;
+	}
+	if (!consentAction || consentAction.accept === true || consentAction.accept === 'true' || !document.cookie || !cookieadmin_allcookies) {
+		return;
+	}
+
+	var preloaded = cookieadmin_policy['preload'].map(function(c) {
+		return String(c).toLowerCase();
+	});
+	var isRejectAll = (consentAction.reject === true || consentAction.reject === 'true');
+
+	var activeCookies = document.cookie.split(';').map(function(c) {
+		var eq = c.indexOf('=');
+		return (eq === -1 ? c : c.substring(0, eq)).trim();
+	}).filter(Boolean);
+
+	if (activeCookies.length === 0) return;
+
+	var host = window.location.hostname;
+	var domains = ['', host, '.' + host];
+	var parts = host.split('.');
+	for (var i = 1; i < parts.length - 1; i++) {
+		var parentDomain = '.' + parts.slice(i).join('.');
+		if (domains.indexOf(parentDomain) === -1) {
+			domains.push(parentDomain);
+		}
+	}
+
+	Object.keys(cookieadmin_allcookies).forEach(function(knownName) {
+		var info = cookieadmin_allcookies[knownName];
+		if (!info || !info.category) return;
+
+		var cat = info.category.toLowerCase();
+		if (cat === 'necessary' || preloaded.indexOf(cat) === -1) return;
+
+		var isAllowed = !isRejectAll && (consentAction[cat] === true || consentAction[cat] === 'true');
+		if (isAllowed) return;
+
+		activeCookies.forEach(function(activeName) {
+			if (activeName === 'cookieadmin_consent') return;
+
+			var isMatch = (activeName === knownName) || (knownName.slice(-1) === '_' && activeName.indexOf(knownName) === 0);
+			if (!isMatch) return;
+
+			domains.forEach(function(domain) {
+				var domainAttr = domain ? '; domain=' + domain : '';
+				document.cookie = activeName + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/' + domainAttr;
+				if (cookieadmin_policy.base_path && cookieadmin_policy.base_path !== '/') {
+					document.cookie = activeName + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=' + cookieadmin_policy.base_path + domainAttr;
+				}
+			});
+		});
+	});
+}
+
 function cookieadmin_restore_cookies(update) {
     
 	var cookieadmin_accepted_categories = [];
@@ -156,12 +213,22 @@ function cookieadmin_restore_cookies(update) {
 				cookieadmin_accepted_categories.push(key);
 			}
 		});
+
+		// If banner is disabled or toggles not in DOM, extract categories from blocked scripts
+		if(cookieadmin_accepted_categories.length === 0){
+			document.querySelectorAll('script[type="text/plain"][data-cookieadmin-category]').forEach(function(el){
+				var cat = el.getAttribute('data-cookieadmin-category');
+				if(cat && !cookieadmin_accepted_categories.includes(cat)){
+					cookieadmin_accepted_categories.push(cat);
+				}
+			});
+		}
 		
 	}else if(update.reject && update.reject == "true"){
 		return true;
 	}else{
 		for (var [key, value] of Object.entries(update)) {
-			if(key != "consent"){
+			if(key != "consent" && (value == "true" || value === true)){
 				cookieadmin_accepted_categories.push(key);
 			}
 		}
@@ -169,7 +236,9 @@ function cookieadmin_restore_cookies(update) {
 	
 	
   	for(cookie in cookieadmin_allcookies){
-  		document.cookie = cookieadmin_allcookies[cookie].string;
+  		if(cookieadmin_allcookies[cookie] && cookieadmin_allcookies[cookie].string){
+  			document.cookie = cookieadmin_allcookies[cookie].string;
+  		}
   	};
 	
     cookieadmin_accepted_categories.forEach(function(category) {
@@ -399,6 +468,17 @@ document.addEventListener("DOMContentLoaded", function() {
 	cookieadmin_policy.hide_banner = false; // initializing
 	window.dispatchEvent(before_consent_dispaly);
 
+	if(cookieadmin_is_obj(cookieadmin_is_consent) && cookieadmin_is_consent.action){
+		cookieadmin_restore_cookies(cookieadmin_is_consent.action);
+	// No choice yet: run what the admin set to load prior to consent. Done here, not on the server, so cached pages stay blocked.
+	}else if(!cookieadmin_is_obj(cookieadmin_is_consent) && !cookieadmin_policy.hide_banner && Array.isArray(cookieadmin_policy['preload']) && cookieadmin_policy['preload'].length > 0){
+		var cookieadmin_preload = cookieadmin_policy['preload'].reduce((a, val) => {a[val] = true; return a;}, {});
+		cookieadmin_restore_cookies(cookieadmin_preload);
+		if(typeof cookieadmin_pro_enable_blocked_content === 'function'){
+			cookieadmin_pro_enable_blocked_content(cookieadmin_preload);
+		}
+	}
+
 	//Show notice or re-consent icon as needed
 	if(!cookieadmin_is_obj(cookieadmin_is_consent) && !cookieadmin_policy.hide_banner){
 		
@@ -513,37 +593,40 @@ document.addEventListener("DOMContentLoaded", function() {
 		}
 	}
 
-	//show preference modal
+	// Show preference modal, global so Pro can open it from the preferences link/block.
+	// opener gets the focus back when the modal closes.
+	window.cookieadmin_show_preferences = function(opener){
+
+		var cookieadmin_modal = document.getElementsByClassName("cookieadmin_cookie_modal")[0];
+
+		// Already open, e.g. a footer link reached by keyboard behind the popup
+		if(window.getComputedStyle(cookieadmin_modal).display != "none"){
+			return;
+		}
+
+		cookieadmin_toggle_overlay();
+		cookieadmin_modal.style.display = "flex";
+		var cookieadmin_re_consent = document.getElementsByClassName("cookieadmin_re_consent")[0];
+		if(cookieadmin_re_consent){
+			cookieadmin_re_consent.style.display = "none";
+		}
+
+		var cookieadmin_law_container = document.getElementsByClassName("cookieadmin_law_container")[0];
+		if(cookieadmin_law_container){
+			cookieadmin_law_container.style.display = "none";
+		}
+
+		if(cookieadmin_policy["cookieadmin_modal"] == "side"){
+			cookieadmin_modal.style.display = "grid";
+		}
+
+		cookieadmin_modal_opener = opener;
+	};
+
 	cookieadmin_show_modal_elemnts = document.querySelectorAll(".cookieadmin_re_consent, .cookieadmin_customize_btn");
 	cookieadmin_show_modal_elemnts.forEach(function(e){
-		
 		e.addEventListener("click", function(e){
-			
-			/*cookieadmin_is_cookie("all").forEach(function(e){
-				c_name = e.split("=")[0].trim();
-				if(!!cookieadmin_allcookies[c_name]){
-					console.log(JSON.stringify(cookieadmin_allcookies[c_name]));
-				}
-			});*/
-			
-			cookieadmin_toggle_overlay();
-			document.getElementsByClassName("cookieadmin_cookie_modal")[0].style.display = "flex";
-			var cookieadmin_re_consent = document.getElementsByClassName("cookieadmin_re_consent")[0];
-			if(cookieadmin_re_consent){
-				cookieadmin_re_consent.style.display = "none";
-			}
-
-			var cookieadmin_law_container = document.getElementsByClassName("cookieadmin_law_container")[0];
-			if(cookieadmin_law_container){
-				cookieadmin_law_container.style.display = "none";
-			}
-			
-			if(cookieadmin_policy["cookieadmin_modal"] == "side"){
-				document.getElementsByClassName("cookieadmin_cookie_modal")[0].style.display = "grid";
-			}
-			
-			// Remember what opened the modal so focus can go back to it on close
-			cookieadmin_modal_opener = e.currentTarget;
+			cookieadmin_show_preferences(e.currentTarget);
 		});
 	});
 	
@@ -697,6 +780,8 @@ function cookieadmin_save_consent_cookie(prefrenc, days, consent_id){
 		cookieadmin_pro_update_clarity_cookie();
 	}
 	
+	cookieadmin_delete_preloaded_cookies(prefrenc);
+
 	if(!!cookieadmin_policy.reload_on_consent){
 		location.reload();
 	}else{

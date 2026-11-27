@@ -244,7 +244,8 @@ class Enduser{
 			return !empty($consent['accept']) && $consent['accept'] === 'true';
 		}
 
-		if($category === 'necessary' || in_array($category, $preload, true)){
+		// Preload only applies until the visitor makes a choice
+		if($category === 'necessary' || (empty($consent) && in_array($category, $preload, true))){
 			return true;
 		}
 
@@ -444,12 +445,16 @@ class Enduser{
 
 			foreach ($patterns as $pattern) {
 				if(strpos($match_against, $pattern) !== false){
-					if($category !== 'necessary' && 
-						(empty($cookieadmin_consent) || 
-							(!empty($cookieadmin_consent[$category]) && $cookieadmin_consent[$category] == 'false') || 
-							(!empty($cookieadmin_consent['reject']) && $cookieadmin_consent['reject'] == 'true')
+					$has_category_consent = (
+						!empty($cookieadmin_consent) &&
+						(empty($cookieadmin_consent['reject']) || $cookieadmin_consent['reject'] !== 'true') &&
+						(
+							(!empty($cookieadmin_consent['accept']) && $cookieadmin_consent['accept'] === 'true') ||
+							(!empty($cookieadmin_consent[$category]) && $cookieadmin_consent[$category] === 'true')
 						)
-					){
+					);
+
+					if($category !== 'necessary' && !$has_category_consent){
 						// Remove any existing type attribute to prevent duplicate type="..." attributes
 						$sanitized_attrs = preg_replace('/(?<![\w-])type\s*=\s*["\'][^"\']*["\']/i', '', $attrs);
 						$sanitized_attrs = trim($sanitized_attrs);

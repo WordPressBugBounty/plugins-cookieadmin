@@ -2,9 +2,9 @@
 Contributors: softaculous
 Tags: cookie, notice, banner, consent, gdpr
 Requires at least: 4.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 1.2.6
+Stable tag: 1.2.7
 License: LGPLv2.1
 License URI: http://www.gnu.org/licenses/lgpl-2.1.html
 
@@ -83,6 +83,16 @@ That's it. You're done!
 == Screenshots ==
 
 == Changelog ==
+
+= 1.2.7 =
+* [Pro Feature]: Added custom shortcode and block for cookie modal visibility link.
+* [Improvement]: Cookie Scan now scans custom post types.
+* [Improvement]: Added WPML and Polylang string translation support for 'Privacy Policy' and 'Cookie Policy' labels.
+* [Bug fix Pro]: For some users with an older Pro version the plugin updates were getting stuck, that has been fixed.
+* [Bug fix]: There was an issue in block script feature, that has been fixed.
+* [Bug fix]: "Load cookies prior to consent" was not working, the selected cookies were being deleted and with Block Scripts on their scripts and embeds stayed blocked until the visitor gave consent, that has been fixed.
+* [Bug fix]: Cookies selected under "Load cookies prior to consent" were still being set by the server after the visitor rejected them, that has been fixed.
+* [Task]: Tested with WordPress 7.2
 
 = 1.2.6 =
 * [Bug-Fix Pro] There was issue in updater if Object Cache was enabled on the site, that has been fixed.
